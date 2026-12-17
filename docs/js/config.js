@@ -5,7 +5,14 @@
 //  el bloque "firebaseConfig" que te da Firebase. Estos datos NO son secretos:
 //  lo que protege la información son las reglas de seguridad (firestore.rules).
 // =====================================================================
-export const FIREBASE = null;
+export const FIREBASE = {
+  apiKey: "AIzaSyALDV8cnD3fMIEL8F7oczjgDksoZHAAt8Y",
+  authDomain: "duolocke.firebaseapp.com",
+  projectId: "duolocke",
+  storageBucket: "duolocke.firebasestorage.app",
+  messagingSenderId: "576535142576",
+  appId: "1:576535142576:web:f0f5f83555869e85dd9b75"
+};
 
 /* Ejemplo de cómo quedará:
 export const FIREBASE = {
