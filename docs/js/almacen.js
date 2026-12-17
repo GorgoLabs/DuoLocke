@@ -89,9 +89,16 @@ async function almacenFirebase(config) {
 
   function escuchar() {
     cancelar.forEach(c => c()); cancelar = [];
+    datos.error = null;
     if (!ligaId || !yo()) { datos.liga = null; datos.jugadores = {}; avisar(); return; }
-    const error = e => { console.error(e); datos.error = e.message; avisar(); };
-    cancelar.push(fs.onSnapshot(refLiga(), s => { datos.liga = s.exists() ? s.data() : null; datos.error = null; avisar(); }, error));
+    // Si falla (liga borrada, sin permiso…), no seguimos enseñando lo que había guardado:
+    // la web muestra "No se puede abrir la liga" con el botón Volver.
+    const error = e => { console.error(e); datos.liga = null; datos.jugadores = {}; datos.error = e.message; avisar(); };
+    cancelar.push(fs.onSnapshot(refLiga(), s => {
+      // La liga ya no existe en el servidor (la habéis borrado): la olvidamos y volvemos a la pantalla de crear/unirse.
+      if (!s.exists() && !s.metadata.fromCache) { ligaId = null; localStorage.removeItem('duolocke-liga'); escuchar(); return; }
+      datos.liga = s.exists() ? s.data() : null; datos.error = null; avisar();
+    }, error));
     cancelar.push(fs.onSnapshot(fs.collection(db, 'ligas', ligaId, 'jugadores'), q => {
       datos.jugadores = {}; q.forEach(d => { datos.jugadores[d.id] = d.data(); }); avisar();
     }, error));
